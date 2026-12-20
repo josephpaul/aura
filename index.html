@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aura · Personal assistant</title>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src http://127.0.0.1:11434 http://127.0.0.1:1234; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="stylesheet" href="src/theme.css" />
+  </head>
+  <body>
+    <div id="app" class="app">
+      <header>
+        <div class="brand">
+          <div class="logo" id="logo"></div>
+          Aura
+        </div>
+        <div class="actions">
+          <button class="model" id="provider">
+            <span class="gem"></span><span id="modelName">Offline demo</span
+            ><span data-icon="down"></span>
+          </button>
+          <div class="divider"></div>
+          <button
+            class="icon"
+            id="compact"
+            title="Compact mode"
+            aria-label="Compact mode"
+            data-icon="compact"
+          ></button>
+          <button
+            class="icon"
+            id="settings"
+            title="Settings"
+            aria-label="Settings"
+            data-icon="settings"
+          ></button>
+        </div>
+      </header>
+      <canvas id="waves"></canvas>
+      <main>
+        <div class="orbwrap">
+          <canvas id="orb" width="660" height="660"></canvas>
+        </div>
+        <div class="status">
+          <i class="dot" id="dot"></i
+          ><span id="status">Ready when you are</span>
+        </div>
+        <h1 id="heading">What can I help with?</h1>
+        <p class="subtitle" id="subtitle">
+          Try a sample task or connect a local model.
+        </p>
+        <div class="suggestions" id="suggestions">
+          <button class="chip" id="explain">
+            <span data-icon="screen"></span>Latest invoice
+          </button>
+          <button class="chip" id="organize">
+            <span data-icon="layers"></span>Organize files
+          </button>
+          <button class="chip" id="plan">
+            <span data-icon="calendar"></span>Plan my day
+          </button>
+        </div>
+        <div id="response" role="status"></div>
+      </main>
+      <div class="bottom">
+        <div class="composer">
+          <div class="inputrow">
+            <input
+              id="prompt"
+              maxlength="4000"
+              placeholder="Ask Aura anything..."
+              aria-label="Ask Aura anything"
+            /><kbd>↵</kbd>
+          </div>
+          <div class="toolbar">
+            <div class="group">
+              <button class="tool" id="share" title="Sample data">
+                <b data-icon="screen"></b
+                ><span id="shareText">Sample data</span>
+              </button>
+              <button class="tool" id="mode" title="Permission mode">
+                <b data-icon="cursor"></b><span id="modeText">Suggest</span
+                ><b data-icon="down"></b>
+              </button>
+            </div>
+            <div class="group">
+              <button class="primary" id="start"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer>
+        <span
+          ><span data-icon="shield"></span
+          ><span id="privacy">Screen and microphone off</span></span
+        >
+        <span class="badge">Offline demo</span>
+        <span class="shortcut">Esc to stop</span>
+      </footer>
+      <dialog class="modal" id="modal" aria-labelledby="panelTitle">
+        <div class="panel">
+          <div class="panelhead">
+            <h2 id="panelTitle"></h2>
+            <button
+              class="icon"
+              id="close"
+              aria-label="Close"
+              data-icon="close"
+            ></button>
+          </div>
+          <div id="panelBody"></div>
+        </div>
+      </dialog>
+      <div class="mini">
+        <div class="miniorb"></div>
+        <div><strong>Aura</strong><small id="miniStatus">Ready</small></div>
+
+        <button class="primary" id="miniStart">Open</button>
+        <button
+          class="icon"
+          id="expand"
+          aria-label="Expand"
+          data-icon="expand"
+        ></button>
+      </div>
+    </div>
+    <script src="src/config.js"></script>
+    <script src="src/providers/local.js"></script>
+    <script src="src/session.js"></script>
+    <script src="src/view.js"></script>
+    <script src="src/app.js"></script>
+    <script src="src/art.js"></script>
+  </body>
+</html>

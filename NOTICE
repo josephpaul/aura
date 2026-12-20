@@ -1,0 +1,6 @@
+Aura desktop assistant
+Copyright 2026 Aura contributors
+
+Aura is distributed under Apache License 2.0. Desktop builds bundle Angular,
+RxJS, tslib and Zone.js, and use ws, Electron, Node.js and Chromium.
+Their respective licenses and notices apply to those components.

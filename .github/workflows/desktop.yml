@@ -1,0 +1,49 @@
+name: Desktop
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - run: npm run setup
+      - run: npm --prefix desktop run build
+      - run: npm install --no-save --package-lock=false playwright@1.61.0
+      - run: xvfb-run -a node scripts/desktop-smoke.cjs
+  package:
+    needs: desktop
+    if: github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run setup
+      - run: npm run package
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Record checksums and dependencies
+        shell: bash
+        run: |
+          npm --prefix desktop ls --all --json > desktop/release/dependencies.json
+          cd desktop/release
+          node -e "const fs = require('fs'); for (const f of fs.readdirSync('.').filter(f => /\.(dmg|AppImage|exe)$/.test(f))) console.log(require('crypto').createHash('sha256').update(fs.readFileSync(f)).digest('hex'), f)" > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Aura-${{ matrix.os }}
+          path: |
+            desktop/release/*.dmg
+            desktop/release/*.exe
+            desktop/release/*.AppImage
+            desktop/release/SHA256SUMS
+            desktop/release/dependencies.json

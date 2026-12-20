@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env*
+.DS_Store
+*.log
+coverage/
+desktop/out/
+desktop/release/
+desktop/ui/app.js
+desktop/ui/art.js
+desktop/ui/theme.css
+desktop/LICENSE
+desktop/NOTICE

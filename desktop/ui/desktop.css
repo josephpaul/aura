@@ -1,0 +1,123 @@
+:root {
+  --accent: #6952ee;
+}
+.launch {
+  display: flex;
+  margin: 0 auto 30px;
+  padding: 17px 32px;
+}
+.brand .miniorb {
+  width: 34px;
+  height: 34px;
+}
+.chat .orbwrap {
+  width: 124px;
+  height: 124px;
+}
+.turns {
+  width: min(100%, 640px);
+  max-height: 32vh;
+  overflow: auto;
+  margin-top: 20px;
+}
+article {
+  background: #ffffffce;
+  border-radius: 18px;
+  margin: 6px;
+  padding: 16px 20px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.6;
+}
+article b {
+  display: block;
+  color: #6d58ed;
+  margin-bottom: 4px;
+}
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  border: 0;
+  background: #29244545;
+  backdrop-filter: blur(10px);
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  display: grid;
+  place-items: center;
+}
+.panel {
+  width: min(480px, 90vw);
+  max-height: 90vh;
+}
+.panel label {
+  display: block;
+  font-size: 13px;
+  margin: 14px 0 4px;
+}
+.panel input:not([type="checkbox"]),
+.panel select {
+  display: block;
+  width: 100%;
+  border: 1px solid #dedbec;
+  border-radius: 10px;
+  padding: 10px;
+  margin-top: 6px;
+  font-size: 14px;
+}
+.panel p {
+  color: #5e5875;
+}
+.destination {
+  word-break: break-all;
+}
+.attachment,
+.strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 13px;
+}
+.attachment img {
+  width: 145px;
+  max-height: 100px;
+  object-fit: contain;
+}
+.attachment img:hover {
+  position: fixed;
+  inset: 10vh 10vw;
+  width: 80vw;
+  max-height: 80vh;
+  z-index: 40;
+  background: white;
+}
+.small > :not(.strip) {
+  display: none;
+}
+.small {
+  justify-content: center;
+}
+.talk {
+  touch-action: none;
+  user-select: none;
+}
+.tool.active {
+  background: #ffdadd;
+  color: #a51d42;
+}
+.status {
+  text-align: center;
+}
+.toolbar .group {
+  flex-wrap: wrap;
+}
+.sheet {
+  margin: 0;
+}
+.app:has(.sheet) > :not(.sheet) {
+  pointer-events: none;
+}

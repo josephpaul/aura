@@ -1,0 +1,331 @@
+<div class="app" [class.live]="active" [class.small]="compact">
+  <header>
+    <div class="brand">
+      <div class="miniorb"></div>
+      Aura
+    </div>
+    <div class="actions">
+      <button
+        class="model"
+        [disabled]="locked"
+        (click)="dialog='Session settings'"
+      >
+        <span class="gem"></span>{{selected.label}} ▾
+      </button>
+      <button class="chip" *ngIf="active" (click)="toggle()">Compact</button>
+      <button class="chip" (click)="animations=!animations">
+        {{animations?'Pause':'Play'}} motion
+      </button>
+    </div>
+  </header>
+  <canvas id="waves"></canvas>
+  <main [class.chat]="lines.length>0">
+    <div class="orbwrap">
+      <canvas id="orb" width="660" height="660"></canvas>
+    </div>
+    <div class="status" role="status">
+      <i class="dot"></i>{{status}} {{active?' · '+elapsed:''}}
+    </div>
+    <ng-container *ngIf="!lines.length">
+      <h1>{{active?'What can I help with?':'Meet Aura'}}</h1>
+      <p class="subtitle">
+        {{active?selected.label+' · '+mode: 'Try the sample workspace or connect
+        your own live model.'}}
+      </p>
+    </ng-container>
+    <section class="turns" *ngIf="lines.length" aria-live="polite">
+      <article *ngFor="let line of lines.slice().reverse()">
+        <b>{{line.role}}</b>{{line.text}}
+      </article>
+    </section>
+    <div class="suggestions" *ngIf="!locked">
+      <button class="chip" (click)="dialog='Session settings'">
+        Choose model
+      </button>
+      <button class="chip" (click)="dialog='Session settings'">
+        {{target==='invoice'?'Sample invoices':target==='web'?'Isolated
+        website':'No workspace'}} · {{mode}}
+      </button>
+    </div>
+    <div class="suggestions" *ngIf="active&&!busy&&target==='invoice'&&!duplex">
+      <button class="chip" (click)="send('Read the latest invoice')">
+        Read latest invoice
+      </button>
+      <button
+        *ngIf="mode!=='Observe'"
+        class="chip"
+        (click)="send('Open the latest invoice preview')"
+      >
+        {{mode==='Suggest'?'Highlight preview':'Open preview'}}
+      </button>
+    </div>
+  </main>
+  <div class="bottom">
+    <div class="composer" *ngIf="active">
+      <div class="attachment" *ngIf="image">
+        <img [src]="image.src" alt="Image to share" /><span
+          >One image with the next typed request · expires in 30s</span
+        ><button class="chip" (click)="image=undefined">Remove</button>
+      </div>
+      <div class="inputrow" *ngIf="!duplex">
+        <input
+          aria-label="Message"
+          placeholder="Ask Aura…"
+          maxlength="4000"
+          [value]="prompt"
+          (input)="prompt=$any($event.target).value"
+          (keydown.enter)="send()"
+        /><button
+          class="primary"
+          [disabled]="busy||!prompt.trim()||(!handsFree&&mic!=='off')"
+          (click)="send()"
+        >
+          Send
+        </button>
+      </div>
+      <div class="toolbar">
+        <div class="group">
+          <button
+            class="tool"
+            *ngIf="rate&&!duplex&&!sharing"
+            [disabled]="busy||(!handsFree&&mic!=='off')"
+            (click)="windows()"
+          >
+            Attach window
+          </button>
+          <button
+            *ngIf="selected.id==='google'&&target!=='none'"
+            class="tool"
+            [class.active]="sharing"
+            (click)="sharing?share(false):dialog='Share workspace'"
+          >
+            {{sharing?'Stop sharing':'Share workspace'}}
+          </button>
+          <button
+            *ngIf="rate&&handsFree"
+            class="tool talk"
+            [class.active]="mic==='on'"
+            (click)="toggleMic()"
+            [disabled]="busy&&mic==='off'"
+          >
+            {{mic==='starting'?'Cancel mic':mic==='on'?'Pause mic':'Resume
+            mic'}}
+          </button>
+          <button
+            *ngIf="rate&&!handsFree"
+            class="tool talk"
+            [class.active]="mic==='on'"
+            [disabled]="busy"
+            (pointerdown)="$any($event.target).setPointerCapture($event.pointerId);talk()"
+            (pointerup)="release()"
+            (pointercancel)="release()"
+            (keydown.space)="talk()"
+            (keyup.space)="release()"
+          >
+            {{mic==='starting'?'Opening mic…':mic==='on'?'Release to send':'Hold
+            to talk'}}
+          </button>
+          <button *ngIf="rate" class="tool" (click)="toggleMute()">
+            {{muted?'Unmute':'Mute replies'}}
+          </button>
+          <span *ngIf="demo">Sample data only</span>
+        </div>
+        <button class="primary stop" (click)="stop()">■ Stop</button>
+      </div>
+    </div>
+    <button
+      *ngIf="!active"
+      class="primary launch"
+      [disabled]="!config"
+      (click)="connecting?stop():demo?start():dialog='Session settings'"
+    >
+      {{connecting?'Cancel':demo?'Start offline replay':'Review and connect'}}
+    </button>
+  </div>
+  <footer>
+    <span
+      >{{active?(mic==='on'?'Streaming microphone':'Microphone off')+' ·
+      '+(sharing?'Sharing workspace':image?'Image attached':'No screen
+      stream'):'No session history'}}</span
+    ><span
+      >{{config?.shortcut?'Ctrl / ⌘ Shift Esc to stop':'Esc to stop in
+      Aura'}}</span
+    >
+  </footer>
+  <section class="strip" *ngIf="compact">
+    <button
+      *ngIf="handsFree"
+      class="tool"
+      [class.active]="mic==='on'"
+      (click)="toggleMic()"
+    >
+      {{mic==='off'?'Resume mic':'Pause mic'}}
+    </button>
+    <b>{{elapsed}}</b><span>{{sharing?"Sharing · ":""}}{{status}}</span
+    ><button class="chip" (click)="toggle()">Expand</button
+    ><button class="primary stop" (click)="stop()">Stop</button>
+  </section>
+  <dialog
+    *ngIf="dialog"
+    open
+    class="sheet"
+    aria-modal="true"
+    [attr.aria-label]="dialog"
+  >
+    <div class="panel">
+      <div class="panelhead">
+        <h2>{{dialog}}</h2>
+        <button class="icon" aria-label="Close" (click)="dialog='';key=''">
+          ×
+        </button>
+      </div>
+      <ng-container *ngIf="dialog==='Session settings'">
+        <label
+          >Model provider<select
+            (change)="choose(config!.profiles[$any($event.target).selectedIndex])"
+          >
+            <option
+              *ngFor="let p of config?.profiles"
+              [selected]="p.id===selected.id"
+            >
+              {{p.label}}
+            </option>
+          </select></label
+        >
+        <p class="destination">{{selected.origin}}</p>
+        <label *ngIf="!demo"
+          >Model ID<input
+            [value]="model"
+            (input)="model=$any($event.target).value"
+        /></label>
+        <ng-container *ngIf="!demo&&selected.id!=='local'">
+          <label
+            >API key<input
+              type="password"
+              autocomplete="off"
+              [placeholder]="selected.saved?'Leave blank to reuse saved key':'Enter your own key'"
+              [value]="key"
+              (input)="key=$any($event.target).value"
+          /></label>
+          <label *ngIf="config?.secure"
+            ><input
+              type="checkbox"
+              [checked]="remember"
+              (change)="remember=$any($event.target).checked"
+            />
+            Remember with OS encryption</label
+          >
+        </ng-container>
+        <ng-container *ngIf="!demo">
+          <label
+            ><input
+              type="checkbox"
+              [checked]="handsFree"
+              (change)="handsFree=$any($event.target).checked"
+            />
+            Hands-free listening</label
+          >
+          <p *ngIf="handsFree">
+            Streams microphone audio to {{selected.label}} from connection until
+            you pause or stop, even in other apps. Background conversations may
+            be heard.
+          </p>
+          <label *ngIf="config?.macApps"
+            ><input
+              type="checkbox"
+              [checked]="allowApps"
+              (change)="allowApps=$any($event.target).checked"
+            />
+            Allow Mac app launches</label
+          >
+          <p *ngIf="allowApps">
+            Aura asks before each launch. This permission is separate from
+            browser access.
+          </p>
+        </ng-container>
+        <label
+          >Workspace<select
+            [value]="target"
+            (change)="target=$any($event.target).value"
+          >
+            <option *ngIf="!demo" value="none" [selected]="target==='none'">
+              Voice and messages only
+            </option>
+            <option value="invoice" [selected]="target==='invoice'">
+              Sample invoices
+            </option>
+            <option *ngIf="!demo&&!config?.localOnly" value="web">
+              Isolated HTTPS reader
+            </option>
+          </select></label
+        >
+        <label *ngIf="target==='web'"
+          >Public page address<input
+            placeholder="https://…"
+            [value]="url"
+            (input)="url=$any($event.target).value"
+        /></label>
+        <label *ngIf="target!=='none'"
+          >Permissions<select
+            [value]="mode"
+            (change)="mode=$any($event.target).value"
+          >
+            <option>Observe</option>
+            <option>Suggest</option>
+            <option>Assist</option>
+          </select></label
+        >
+        <label
+          >Time limit in minutes<input
+            type="number"
+            min="1"
+            max="60"
+            [value]="minutes"
+            (input)="minutes=$any($event.target).valueAsNumber"
+        /></label>
+        <p *ngIf="!demo">
+          The selected service receives messages, enabled microphone audio,
+          attached images and requested workspace text and link labels. Provider
+          charges and retention may apply. Use only public, non-sensitive pages.
+        </p>
+        <p *ngIf="model==='gemini-live-duplex-1'">
+          Duplex is voice only. Silence is sent while the microphone is off and
+          the session may bill for idle time.
+        </p>
+        <p *ngIf="target!=='none'">
+          Observe reads page text. Suggest can highlight links. Assist asks
+          before opening a link.
+        </p>
+        <button class="primary wide" (click)="start()">
+          {{demo?'Start replay':'Connect to '+selected.label}}
+        </button>
+        <button class="tool wide" (click)="forget()">
+          Clear saved keys and preferences
+        </button>
+      </ng-container>
+      <ng-container *ngIf="dialog==='Share workspace'">
+        <p>
+          Send repeated images of the isolated browser to Gemini until you stop
+          sharing or end the session. This includes everything visible on that
+          page. Check for private information first.
+        </p>
+        <button class="primary wide" (click)="share(true)">
+          Start sharing the isolated browser
+        </button>
+      </ng-container>
+      <ng-container *ngIf="dialog==='Attach a window'">
+        <p>
+          Preview one still before sending. Check the entire image for private
+          information. If the list is empty, check system capture permissions.
+        </p>
+        <button
+          class="option"
+          *ngFor="let source of sources"
+          (click)="preview(source.id)"
+        >
+          {{source.name}}
+        </button>
+      </ng-container>
+    </div>
+  </dialog>
+</div>
